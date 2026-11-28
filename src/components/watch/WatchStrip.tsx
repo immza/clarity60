@@ -32,13 +32,16 @@ export function WatchStrip({ items }: { items: WatchItem[] }) {
               <Link href={`/watch#w-${item.id}`} className="watchstrip__card" prefetch={false}>
                 <span className="watchstrip__thumb">
                   {hasCover || !embed ? (
-                    <MediaImage media={item.cover} sizes="160px" />
+                    <>
+                      <MediaImage media={item.cover} sizes="160px" />
+                      <span className="watchstrip__play" aria-hidden="true">
+                        ▶
+                      </span>
+                    </>
                   ) : (
+                    // The embed brings its own play button.
                     <ReelThumb src={embed.src.replace('/embed/captioned/', '/embed/')} />
                   )}
-                  <span className="watchstrip__play" aria-hidden="true">
-                    ▶
-                  </span>
                 </span>
                 <span className="watchstrip__title">{item.title}</span>
               </Link>
