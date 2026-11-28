@@ -61,7 +61,6 @@ export default async function FrontPage() {
       <main id="main" className="wrap front">
         <div className="front__top">
           <section className="front__brief" aria-labelledby="brief-title">
-            <WatchStrip items={watch.docs} />
             <p className="kicker">Just published</p>
             <h2 id="brief-title" className="front__col-title">
               The Latest
@@ -86,32 +85,35 @@ export default async function FrontPage() {
             </p>
           </section>
 
-          {lead && (
-            <section className="front__lead" aria-labelledby="lead-title">
-              <p className="kicker">
-                The Long Read{lead.readingMinutes ? ` · ${lead.readingMinutes} min read` : ''}
-              </p>
-              <h2 id="lead-title" className="front__lead-title">
-                <Link href={lead.path ?? '#'} prefetch={false}>
-                  {lead.title}
+          <div className="front__center">
+            <WatchStrip items={watch.docs} />
+            {lead && (
+              <section className="front__lead" aria-labelledby="lead-title">
+                <p className="kicker">
+                  The Long Read{lead.readingMinutes ? ` · ${lead.readingMinutes} min read` : ''}
+                </p>
+                <h2 id="lead-title" className="front__lead-title">
+                  <Link href={lead.path ?? '#'} prefetch={false}>
+                    {lead.title}
+                  </Link>
+                </h2>
+                <p className="front__dek">{lead.summary}</p>
+                <Link href={lead.path ?? '#'} tabIndex={-1} aria-hidden="true" prefetch={false}>
+                  <MediaImage
+                    media={lead.heroMedia}
+                    sizes="(min-width: 1000px) 520px, 100vw"
+                    priority
+                    fallbackLabel="Illustration"
+                  />
                 </Link>
-              </h2>
-              <p className="front__dek">{lead.summary}</p>
-              <Link href={lead.path ?? '#'} tabIndex={-1} aria-hidden="true" prefetch={false}>
-                <MediaImage
-                  media={lead.heroMedia}
-                  sizes="(min-width: 1000px) 520px, 100vw"
-                  priority
-                  fallbackLabel="Illustration"
-                />
-              </Link>
-              <p className="front__continue">
-                <Link href={lead.path ?? '#'} prefetch={false}>
-                  Continue reading →
-                </Link>
-              </p>
-            </section>
-          )}
+                <p className="front__continue">
+                  <Link href={lead.path ?? '#'} prefetch={false}>
+                    Continue reading →
+                  </Link>
+                </p>
+              </section>
+            )}
+          </div>
 
           <div className="front__right">
             {top && (
@@ -161,7 +163,10 @@ export default async function FrontPage() {
             )}
           </section>
 
-          <aside className="front__side" aria-label={`From ${evergreenSection?.name ?? 'the explainers desk'}`}>
+          <aside
+            className="front__side"
+            aria-label={`From ${evergreenSection?.name ?? 'the explainers desk'}`}
+          >
             {explainers && explainers.docs.length > 0 && (
               <section>
                 <h2 className="side-title">{evergreenSection?.name}</h2>

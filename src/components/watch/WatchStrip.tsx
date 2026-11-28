@@ -2,13 +2,14 @@ import Link from 'next/link'
 
 import { MediaImage } from '@/components/media/MediaImage'
 import type { WatchItem } from '@/lib/data'
+import { parseEmbed } from '@/lib/embeds'
 
+import { ReelThumb } from './ReelThumb'
 import './watch.css'
 
 /**
- * Front-page strip of the newest Watch posts, scrolled sideways. Each card is a cover (or
- * the title on the paper hatch) linking to the post in the feed, so the front page loads
- * nothing from Instagram.
+ * Front-page strip of the newest Watch posts, scrolled sideways. Each card shows the post's
+ * own cover (or an uploaded one) and links to that post in the Watch feed.
  */
 export function WatchStrip({ items }: { items: WatchItem[] }) {
   if (items.length === 0) return null
@@ -24,19 +25,22 @@ export function WatchStrip({ items }: { items: WatchItem[] }) {
       </div>
       <ul className="watchstrip__list">
         {items.map((item) => {
+          const embed = parseEmbed(item.link)
           const hasCover = Boolean(item.cover && typeof item.cover === 'object')
           return (
             <li key={item.id}>
               <Link href={`/watch#w-${item.id}`} className="watchstrip__card" prefetch={false}>
                 <span className="watchstrip__thumb">
-                  <MediaImage media={item.cover} sizes="140px" />
-                  {/* No cover: the title sits on the paper hatch instead. */}
-                  {!hasCover && <span className="watchstrip__overlay">{item.title}</span>}
+                  {hasCover || !embed ? (
+                    <MediaImage media={item.cover} sizes="160px" />
+                  ) : (
+                    <ReelThumb src={embed.src.replace('/embed/captioned/', '/embed/')} />
+                  )}
                   <span className="watchstrip__play" aria-hidden="true">
                     ▶
                   </span>
                 </span>
-                {hasCover && <span className="watchstrip__title">{item.title}</span>}
+                <span className="watchstrip__title">{item.title}</span>
               </Link>
             </li>
           )

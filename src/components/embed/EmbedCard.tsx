@@ -24,8 +24,7 @@ const reportedHeight = (data: unknown): number | undefined => {
 
 /**
  * A social post: a plain card until the reader taps "Load post", then the platform's own
- * player. Nothing from the platform loads before that tap, unless `autoLoad` is on (the
- * reader already agreed, as in the Watch feed); then it loads as it nears the screen.
+ * player. With `autoLoad` (the Watch feed) it opens by itself as it nears the screen.
  */
 export function EmbedCard({
   embed,
@@ -82,10 +81,16 @@ export function EmbedCard({
         <div className="embed__card hatch">
           <p className="embed__platform">{embed.name}</p>
           {embed.handle && <p className="embed__handle">@{embed.handle}</p>}
-          <button type="button" className="embed__load" onClick={() => setLoaded(true)}>
-            ▶ Load post
-          </button>
-          <p className="embed__note">Loads content from {embed.name}, which may set cookies.</p>
+          {autoLoad ? (
+            <p className="embed__note">Loading…</p>
+          ) : (
+            <>
+              <button type="button" className="embed__load" onClick={() => setLoaded(true)}>
+                ▶ Load post
+              </button>
+              <p className="embed__note">Loads content from {embed.name}, which may set cookies.</p>
+            </>
+          )}
         </div>
       )}
       <figcaption>
