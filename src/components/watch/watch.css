@@ -1,0 +1,153 @@
+/* The Watch feed: one column of posts, newest first */
+.watch {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.watch__item {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--rule-soft);
+  scroll-margin-top: 72px;
+}
+
+.watch__item:first-of-type {
+  border-top: 0;
+}
+
+.watch__title {
+  margin: 12px 0 0;
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.watch__item .embed {
+  margin-top: 12px;
+}
+
+.watch__more,
+.watch__empty {
+  margin: 24px 0;
+  text-align: center;
+}
+
+.watch__more a {
+  font-weight: 700;
+}
+
+/* Front-page strip: newest Watch posts, scrolled sideways */
+.watchstrip {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.watchstrip__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.watchstrip__head .kicker {
+  margin: 0;
+}
+
+.watchstrip__head a {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.watchstrip__list {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.watchstrip__list li {
+  flex: 0 0 160px;
+  scroll-snap-align: start;
+}
+
+.watchstrip__card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 4:5, the shape of an Instagram post's picture */
+.watchstrip__thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+}
+
+.watchstrip__thumb .media {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.watchstrip__thumb .media img {
+  width: 100%;
+  height: 100%;
+}
+
+/* The embed is drawn at its normal 340px width, shrunk to the card, with its name bar
+   (the top 54px) moved out of view so only the picture shows. */
+.reelthumb {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.reelthumb iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 540px;
+  border: 0;
+  pointer-events: none;
+  transform: scale(calc(160 / 340)) translateY(-54px);
+  transform-origin: 0 0;
+}
+
+.watchstrip__play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+}
+
+.watchstrip__title {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.watchstrip__card:hover .watchstrip__title {
+  text-decoration: underline;
+}

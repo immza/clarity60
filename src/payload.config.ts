@@ -23,6 +23,7 @@ import { Promotions } from './collections/Promotions'
 import { Sections } from './collections/Sections'
 import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
+import { Watch } from './collections/Watch'
 import { editor } from './editor'
 import { SiteSettings } from './globals/SiteSettings'
 import { auditAfterChange, auditAfterDelete } from './hooks/auditLog'
@@ -54,12 +55,13 @@ const CACHE_TAGS: Partial<Record<string, string[]>> = {
   sections: [TAGS.sections, TAGS.articles],
   categories: [TAGS.categories, TAGS.articles],
   authors: [TAGS.articles],
-  media: [TAGS.articles],
+  media: [TAGS.articles, TAGS.watch],
   corrections: [TAGS.articles],
   'ad-slots': [TAGS.settings],
   promotions: [TAGS.settings],
   pages: [TAGS.pages],
   tags: [TAGS.articles],
+  'watch-posts': [TAGS.watch],
 }
 
 /** Adds audit logging (every collection but the log itself) and public cache clearing. */
@@ -91,7 +93,7 @@ export default buildConfig({
     meta: { titleSuffix: ' · Clarity60 Admin' },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Articles, Sections, Categories, Tags, Authors, Media, Pages, Corrections, AdSlots, Promotions, AffiliateLinks, Users, AuditLog].map(
+  collections: [Articles, Watch, Sections, Categories, Tags, Authors, Media, Pages, Corrections, AdSlots, Promotions, AffiliateLinks, Users, AuditLog].map(
     withHooks,
   ),
   globals: [{ ...SiteSettings, hooks: { afterChange: [revalidateGlobal(TAGS.settings)] } }],

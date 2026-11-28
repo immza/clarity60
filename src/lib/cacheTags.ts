@@ -5,4 +5,5 @@ export const TAGS = {
   articles: 'articles',
   pages: 'pages',
   settings: 'site-settings',
+  watch: 'watch',
 } as const

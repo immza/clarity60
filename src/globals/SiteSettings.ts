@@ -54,6 +54,14 @@ export const SiteSettings: GlobalConfig = {
       admin: { description: 'Name of the scrolling headline strip on the front page.' },
     },
     {
+      name: 'watchIntro',
+      type: 'textarea',
+      required: true,
+      defaultValue: 'Short videos and posts, explained. Scroll as far as you like.',
+      maxLength: 200,
+      admin: { description: 'One line at the top of the Watch page, also shown to Google.' },
+    },
+    {
       name: 'inFeedAdEvery',
       type: 'number',
       required: true,

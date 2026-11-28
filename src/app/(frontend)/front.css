@@ -22,6 +22,11 @@
   gap: 32px;
 }
 
+/* Let columns shrink to the screen; the sideways Watch strip would otherwise widen the page. */
+.front__top > * {
+  min-width: 0;
+}
+
 @media (min-width: 1000px) {
   .front__top {
     grid-template-columns: 260px minmax(0, 1fr) 280px;

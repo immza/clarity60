@@ -31,13 +31,13 @@ export const getSiteSettings = unstable_cache(
   { tags: [TAGS.settings], revalidate: FALLBACK_REVALIDATE },
 )
 
-/** One latest published headline per news category, for the Around the World ticker. */
+/** One latest published headline per category of the desks in the menu, for the front-page ticker. */
 export const getWireHeadlines = unstable_cache(
   async () => {
     const p = await payload()
     const { docs } = await p.find({
       collection: 'articles',
-      where: { 'section.kind': { equals: 'news' } },
+      where: { 'section.showInNav': { equals: true } },
       sort: '-publishedAt',
       depth: 1,
       limit: 40,
@@ -129,6 +129,7 @@ export const CARD_SELECT = {
 
 export type ListArgs = {
   sectionId?: number
+  sectionIds?: number[]
   categoryIds?: number[]
   tagId?: number
   authorId?: number
@@ -144,6 +145,7 @@ export const listArticles = unstable_cache(
   async (args: ListArgs) => {
     const and: Where[] = []
     if (args.sectionId) and.push({ section: { equals: args.sectionId } })
+    if (args.sectionIds) and.push({ section: { in: args.sectionIds } })
     if (args.categoryIds?.length) and.push({ category: { in: args.categoryIds } })
     if (args.tagId) and.push({ tags: { in: [args.tagId] } })
     if (args.authorId) and.push({ authors: { in: [args.authorId] } })
@@ -424,3 +426,21 @@ export const getPublishedPageSlugs = unstable_cache(
   ['published-page-slugs'],
   { tags: [TAGS.pages], revalidate: FALLBACK_REVALIDATE },
 )
+
+/** Watch posts, newest first: the /watch feed and the front-page strip. */
+export const listWatch = unstable_cache(
+  async (page: number, limit: number) =>
+    (await payload()).find({
+      collection: 'watch-posts',
+      sort: '-publishedAt',
+      depth: 1,
+      page,
+      limit,
+      overrideAccess: false,
+      select: { link: true, title: true, cover: true, publishedAt: true },
+    }),
+  ['list-watch'],
+  { tags: [TAGS.watch], revalidate: FALLBACK_REVALIDATE },
+)
+
+export type WatchItem = Awaited<ReturnType<typeof listWatch>>['docs'][number]
