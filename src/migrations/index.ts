@@ -3,6 +3,7 @@ import * as migration_20261029_155049_media_storage_fields from './20261029_1550
 import * as migration_20261030_104020_promotion_styles from './20261030_104020_promotion_styles';
 import * as migration_20261030_111324_ticker_label from './20261030_111324_ticker_label';
 import * as migration_20261030_122436_schema_coverage from './20261030_122436_schema_coverage';
+import * as migration_20261128_145129_watch_feed from './20261128_145129_watch_feed';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261030_122436_schema_coverage.up,
     down: migration_20261030_122436_schema_coverage.down,
-    name: '20261030_122436_schema_coverage'
+    name: '20261030_122436_schema_coverage',
+  },
+  {
+    up: migration_20261128_145129_watch_feed.up,
+    down: migration_20261128_145129_watch_feed.down,
+    name: '20261128_145129_watch_feed'
   },
 ];

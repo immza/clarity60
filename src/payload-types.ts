@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     articles: Article;
+    'watch-posts': WatchPost;
     sections: Section;
     categories: Category;
     tags: Tag;
@@ -91,6 +92,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'watch-posts': WatchPostsSelect<false> | WatchPostsSelect<true>;
     sections: SectionsSelect<false> | SectionsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -482,6 +484,34 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Posts for the Watch feed. Paste a link, add a one-line title, save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watch-posts".
+ */
+export interface WatchPost {
+  id: number;
+  /**
+   * The post link, e.g. https://www.instagram.com/reel/ABC123/
+   */
+  link: string;
+  /**
+   * One line on what it shows, e.g. "Why Japan’s trains are never late". Shown on the card, and read by Google, which can’t see inside the post.
+   */
+  title: string;
+  /**
+   * Optional. A tall image for the front-page strip; without one the card shows the title.
+   */
+  cover?: (number | null) | Media;
+  /**
+   * Newest shows first.
+   */
+  publishedAt: string;
+  hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -816,6 +846,10 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
+        relationTo: 'watch-posts';
+        value: number | WatchPost;
+      } | null)
+    | ({
         relationTo: 'sections';
         value: number | Section;
       } | null)
@@ -973,6 +1007,19 @@ export interface ArticlesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watch-posts_select".
+ */
+export interface WatchPostsSelect<T extends boolean = true> {
+  link?: T;
+  title?: T;
+  cover?: T;
+  publishedAt?: T;
+  hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1311,6 +1358,10 @@ export interface SiteSetting {
    */
   tickerLabel: string;
   /**
+   * One line at the top of the Watch page, also shown to Google.
+   */
+  watchIntro: string;
+  /**
    * Show an in-feed ad after every N stories.
    */
   inFeedAdEvery: number;
@@ -1384,6 +1435,7 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   tagline?: T;
   tickerLabel?: T;
+  watchIntro?: T;
   inFeedAdEvery?: T;
   leftEar?:
     | T

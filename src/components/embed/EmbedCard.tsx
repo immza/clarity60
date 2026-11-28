@@ -23,13 +23,35 @@ const reportedHeight = (data: unknown): number | undefined => {
 }
 
 /**
- * A social post inside an article: a plain card until the reader taps "Load post", then
- * the platform's own player. Nothing from the platform loads before that tap.
+ * A social post: a plain card until the reader taps "Load post", then the platform's own
+ * player. Nothing from the platform loads before that tap, unless `autoLoad` is on (the
+ * reader already agreed, as in the Watch feed); then it loads as it nears the screen.
  */
-export function EmbedCard({ embed, caption }: { embed: Embed; caption?: string | null }) {
+export function EmbedCard({
+  embed,
+  caption,
+  autoLoad = false,
+}: {
+  embed: Embed
+  caption?: string | null
+  autoLoad?: boolean
+}) {
   const [loaded, setLoaded] = useState(false)
   const [height, setHeight] = useState(START_HEIGHT[embed.platform])
   const frame = useRef<HTMLIFrameElement>(null)
+  const box = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!autoLoad || loaded || !box.current) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setLoaded(true)
+      },
+      { rootMargin: '800px 0px' },
+    )
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [autoLoad, loaded])
 
   useEffect(() => {
     if (!loaded || !(embed.platform in START_HEIGHT)) return
@@ -45,7 +67,7 @@ export function EmbedCard({ embed, caption }: { embed: Embed; caption?: string |
   const label = `${embed.name} post${embed.handle ? ` by @${embed.handle}` : ''}`
 
   return (
-    <figure className={`embed embed--${embed.shape}`}>
+    <figure ref={box} className={`embed embed--${embed.shape}`}>
       {loaded ? (
         <iframe
           ref={frame}

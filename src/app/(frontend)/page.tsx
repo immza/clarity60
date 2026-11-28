@@ -6,8 +6,10 @@ import { Masthead } from '@/components/header/Masthead'
 import { MediaImage } from '@/components/media/MediaImage'
 import { StoryCard } from '@/components/story/StoryCard'
 import { StoryList } from '@/components/story/StoryList'
-import { getSections, getSiteSettings, listArticles, type CardArticle } from '@/lib/data'
+import { WatchStrip } from '@/components/watch/WatchStrip'
+import { getSections, getSiteSettings, listArticles, listWatch, type CardArticle } from '@/lib/data'
 import { jsonLd, organization, websiteSchema } from '@/lib/schema'
+import { WATCH_PAGE_SIZE } from '@/lib/watch'
 
 import './front.css'
 
@@ -23,7 +25,8 @@ const catName = (a: CardArticle) => (a.category && typeof a.category === 'object
 
 export default async function FrontPage() {
   const [sections, settings] = await Promise.all([getSections(), getSiteSettings()])
-  const newsSection = sections.find((s) => s.kind === 'news')
+  // "The Latest" follows the desks in the menu, so hiding one there takes it off the front page too.
+  const menuSectionIds = sections.filter((s) => s.showInNav).map((s) => s.id)
   const evergreenSection = sections.find((s) => s.kind === 'evergreen')
 
   // The lead is the newest "featured" story, else the newest evergreen one.
@@ -37,11 +40,15 @@ export default async function FrontPage() {
   const top = topStories.docs.find((d) => d.id !== lead?.id)
   const used = [lead?.id, top?.id].filter((id): id is number => Boolean(id))
 
-  const [latestBrief, feed, explainers] = await Promise.all([
-    newsSection ? listArticles({ sectionId: newsSection.id, excludeIds: used, limit: 5 }) : null,
+  const [latestBrief, feed, watch] = await Promise.all([
+    listArticles({ sectionIds: menuSectionIds, excludeIds: used, limit: 5 }),
     listArticles({ excludeIds: used, limit: 12 }),
-    evergreenSection ? listArticles({ sectionId: evergreenSection.id, excludeIds: used, limit: 5 }) : null,
+    listWatch(1, WATCH_PAGE_SIZE),
   ])
+  const shown = [...used, ...latestBrief.docs.map((a) => a.id)]
+  const explainers = evergreenSection
+    ? await listArticles({ sectionId: evergreenSection.id, excludeIds: shown, limit: 5 })
+    : null
 
   return (
     <>
@@ -54,12 +61,13 @@ export default async function FrontPage() {
       <main id="main" className="wrap front">
         <div className="front__top">
           <section className="front__brief" aria-labelledby="brief-title">
-            <p className="kicker">News in brief</p>
+            <WatchStrip items={watch.docs} />
+            <p className="kicker">Just published</p>
             <h2 id="brief-title" className="front__col-title">
               The Latest
             </h2>
             <ol className="brief">
-              {(latestBrief?.docs ?? []).map((a, i) => (
+              {latestBrief.docs.map((a, i) => (
                 <li key={a.id}>
                   <span className="brief__n">{i + 1}</span>
                   <p>
@@ -71,13 +79,11 @@ export default async function FrontPage() {
                 </li>
               ))}
             </ol>
-            {newsSection && (
-              <p className="front__more">
-                <Link href={`/${newsSection.slug}`} prefetch={false}>
-                  All {newsSection.name} →
-                </Link>
-              </p>
-            )}
+            <p className="front__more">
+              <Link href="/latest" prefetch={false}>
+                All stories →
+              </Link>
+            </p>
           </section>
 
           {lead && (
