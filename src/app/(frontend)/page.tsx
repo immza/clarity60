@@ -6,10 +6,8 @@ import { Masthead } from '@/components/header/Masthead'
 import { MediaImage } from '@/components/media/MediaImage'
 import { StoryCard } from '@/components/story/StoryCard'
 import { StoryList } from '@/components/story/StoryList'
-import { WatchStrip } from '@/components/watch/WatchStrip'
-import { getSections, getSiteSettings, listArticles, listWatch, type CardArticle } from '@/lib/data'
+import { getSections, getSiteSettings, listArticles, type CardArticle } from '@/lib/data'
 import { jsonLd, organization, websiteSchema } from '@/lib/schema'
-import { WATCH_PAGE_SIZE } from '@/lib/watch'
 
 import './front.css'
 
@@ -25,8 +23,7 @@ const catName = (a: CardArticle) => (a.category && typeof a.category === 'object
 
 export default async function FrontPage() {
   const [sections, settings] = await Promise.all([getSections(), getSiteSettings()])
-  // "The Latest" follows the desks in the menu, so hiding one there takes it off the front page too.
-  const menuSectionIds = sections.filter((s) => s.showInNav).map((s) => s.id)
+  const newsSection = sections.find((s) => s.kind === 'news')
   const evergreenSection = sections.find((s) => s.kind === 'evergreen')
 
   // The lead is the newest "featured" story, else the newest evergreen one.
@@ -40,15 +37,11 @@ export default async function FrontPage() {
   const top = topStories.docs.find((d) => d.id !== lead?.id)
   const used = [lead?.id, top?.id].filter((id): id is number => Boolean(id))
 
-  const [latestBrief, feed, watch] = await Promise.all([
-    listArticles({ sectionIds: menuSectionIds, excludeIds: used, limit: 5 }),
+  const [latestBrief, feed, explainers] = await Promise.all([
+    newsSection ? listArticles({ sectionId: newsSection.id, excludeIds: used, limit: 5 }) : null,
     listArticles({ excludeIds: used, limit: 12 }),
-    listWatch(1, WATCH_PAGE_SIZE),
+    evergreenSection ? listArticles({ sectionId: evergreenSection.id, excludeIds: used, limit: 5 }) : null,
   ])
-  const shown = [...used, ...latestBrief.docs.map((a) => a.id)]
-  const explainers = evergreenSection
-    ? await listArticles({ sectionId: evergreenSection.id, excludeIds: shown, limit: 5 })
-    : null
 
   return (
     <>
@@ -61,12 +54,12 @@ export default async function FrontPage() {
       <main id="main" className="wrap front">
         <div className="front__top">
           <section className="front__brief" aria-labelledby="brief-title">
-            <p className="kicker">Just published</p>
+            <p className="kicker">News in brief</p>
             <h2 id="brief-title" className="front__col-title">
               The Latest
             </h2>
             <ol className="brief">
-              {latestBrief.docs.map((a, i) => (
+              {(latestBrief?.docs ?? []).map((a, i) => (
                 <li key={a.id}>
                   <span className="brief__n">{i + 1}</span>
                   <p>
@@ -78,42 +71,41 @@ export default async function FrontPage() {
                 </li>
               ))}
             </ol>
-            <p className="front__more">
-              <Link href="/latest" prefetch={false}>
-                All stories →
-              </Link>
-            </p>
+            {newsSection && (
+              <p className="front__more">
+                <Link href={`/${newsSection.slug}`} prefetch={false}>
+                  All {newsSection.name} →
+                </Link>
+              </p>
+            )}
           </section>
 
-          <div className="front__center">
-            <WatchStrip items={watch.docs} />
-            {lead && (
-              <section className="front__lead" aria-labelledby="lead-title">
-                <p className="kicker">
-                  The Long Read{lead.readingMinutes ? ` · ${lead.readingMinutes} min read` : ''}
-                </p>
-                <h2 id="lead-title" className="front__lead-title">
-                  <Link href={lead.path ?? '#'} prefetch={false}>
-                    {lead.title}
-                  </Link>
-                </h2>
-                <p className="front__dek">{lead.summary}</p>
-                <Link href={lead.path ?? '#'} tabIndex={-1} aria-hidden="true" prefetch={false}>
-                  <MediaImage
-                    media={lead.heroMedia}
-                    sizes="(min-width: 1000px) 520px, 100vw"
-                    priority
-                    fallbackLabel="Illustration"
-                  />
+          {lead && (
+            <section className="front__lead" aria-labelledby="lead-title">
+              <p className="kicker">
+                The Long Read{lead.readingMinutes ? ` · ${lead.readingMinutes} min read` : ''}
+              </p>
+              <h2 id="lead-title" className="front__lead-title">
+                <Link href={lead.path ?? '#'} prefetch={false}>
+                  {lead.title}
                 </Link>
-                <p className="front__continue">
-                  <Link href={lead.path ?? '#'} prefetch={false}>
-                    Continue reading →
-                  </Link>
-                </p>
-              </section>
-            )}
-          </div>
+              </h2>
+              <p className="front__dek">{lead.summary}</p>
+              <Link href={lead.path ?? '#'} tabIndex={-1} aria-hidden="true" prefetch={false}>
+                <MediaImage
+                  media={lead.heroMedia}
+                  sizes="(min-width: 1000px) 520px, 100vw"
+                  priority
+                  fallbackLabel="Illustration"
+                />
+              </Link>
+              <p className="front__continue">
+                <Link href={lead.path ?? '#'} prefetch={false}>
+                  Continue reading →
+                </Link>
+              </p>
+            </section>
+          )}
 
           <div className="front__right">
             {top && (
@@ -163,10 +155,7 @@ export default async function FrontPage() {
             )}
           </section>
 
-          <aside
-            className="front__side"
-            aria-label={`From ${evergreenSection?.name ?? 'the explainers desk'}`}
-          >
+          <aside className="front__side" aria-label={`From ${evergreenSection?.name ?? 'the explainers desk'}`}>
             {explainers && explainers.docs.length > 0 && (
               <section>
                 <h2 className="side-title">{evergreenSection?.name}</h2>
